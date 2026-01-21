@@ -15,9 +15,12 @@ const UNDO_DURATION = 10000;
 const App: React.FC = () => {
   const [columns, setColumns] = useState<ColumnType[]>(INITIAL_DATA);
   const [projectContext] = useState<ProjectContext>({
-    name: "Astra Brand Identity",
-    description: "Creating a modern, clean brand identity for a new satellite internet startup."
+    name: "Krystian Polanski Quest Board",
+    description: "Organize and track your creative quests with AI-powered assistance."
   });
+  
+  // Theme state
+  const [isMedievalMode, setIsMedievalMode] = useState(false);
   
   // Modal states
   const [isAISuggesting, setIsAISuggesting] = useState(false);
@@ -39,6 +42,8 @@ const App: React.FC = () => {
   const toastTimeoutRef = useRef<any>(null);
   
   const [aiSuggestions, setAiSuggestions] = useState<AISuggestion[]>([]);
+
+  const toggleMedievalMode = () => setIsMedievalMode(!isMedievalMode);
 
   // Drag and Drop Logic
   const onDragStart = (e: React.DragEvent, taskId: string) => {
@@ -232,12 +237,14 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-white select-none">
+    <div className={`flex flex-col h-screen select-none transition-all duration-500 ${isMedievalMode ? 'wood-board' : 'bg-white'}`}>
       <BoardHeader 
         projectName={projectContext.name} 
         onSuggest={handleAISuggest} 
         isSuggesting={isAISuggesting} 
         onAddTask={() => handleOpenCreateModal()}
+        isMedieval={isMedievalMode}
+        onToggleMedieval={toggleMedievalMode}
       />
       
       <main className="flex-1 overflow-x-auto overflow-y-hidden kanban-scrollbar flex p-6 gap-6 items-start">
@@ -251,15 +258,20 @@ const App: React.FC = () => {
             onDeleteTask={initiateDelete}
             onDuplicateTask={handleDuplicateTask}
             onEditTask={handleOpenEditModal}
+            isMedieval={isMedievalMode}
           />
         ))}
         
         {/* Add Column Placeholder */}
-        <button className="flex items-center justify-center w-80 min-w-[320px] h-12 rounded-xl border-2 border-dashed border-slate-200 text-slate-400 hover:text-slate-600 hover:border-slate-300 transition-all text-sm font-medium">
+        <button className={`flex items-center justify-center w-80 min-w-[320px] h-12 rounded-xl border-2 border-dashed transition-all text-sm font-medium ${
+          isMedievalMode 
+            ? 'border-[#8b4513]/30 text-[#8b4513] hover:text-[#ffb347] hover:border-[#ffb347] font-dragon bg-black/5' 
+            : 'border-slate-200 text-slate-400 hover:text-slate-600 hover:border-slate-300'
+        }`}>
           <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
           </svg>
-          Add Column
+          {isMedievalMode ? 'Erect New Posting' : 'Add Column'}
         </button>
       </main>
 
@@ -286,9 +298,9 @@ const App: React.FC = () => {
         isOpen={deleteConfirm.isOpen}
         onClose={() => setDeleteConfirm({ ...deleteConfirm, isOpen: false })}
         onConfirm={handleDeleteTask}
-        title="Delete Task"
-        message={`Delete task ${deleteConfirm.taskName}? This action cannot be undone.`}
-        confirmLabel="Delete Task"
+        title={isMedievalMode ? 'Banish Quest' : 'Delete Task'}
+        message={isMedievalMode ? `Exile this scroll? It shall be lost to the ages.` : `Delete task ${deleteConfirm.taskName}? This action cannot be undone.`}
+        confirmLabel={isMedievalMode ? 'Banish' : 'Delete Task'}
       />
 
       {/* Toast Undo Notification */}
@@ -303,19 +315,19 @@ const App: React.FC = () => {
       />
 
       {/* Footer / Status Bar */}
-      <footer className="h-8 bg-slate-50 border-t border-slate-200 px-6 flex items-center justify-between shrink-0">
+      <footer className={`h-8 border-t px-6 flex items-center justify-between shrink-0 transition-colors duration-500 ${isMedievalMode ? 'bg-[#2a1e16] border-[#3d2b1f]' : 'bg-slate-50 border-slate-200'}`}>
         <div className="flex items-center gap-4">
-          <span className="flex items-center text-[10px] text-slate-400">
-            <span className="w-2 h-2 rounded-full bg-green-500 mr-1.5 animate-pulse"></span>
-            AI Assistant Connected
+          <span className={`flex items-center text-[10px] transition-colors duration-500 ${isMedievalMode ? 'text-[#ffb347]' : 'text-slate-400'}`}>
+            <span className={`w-2 h-2 rounded-full mr-1.5 animate-pulse transition-colors duration-500 ${isMedievalMode ? 'bg-[#ffb347]' : 'bg-green-500'}`}></span>
+            {isMedievalMode ? 'Arcane Link Stabilized' : 'AI Assistant Connected'}
           </span>
-          <span className="text-[10px] text-slate-300">|</span>
-          <span className="text-[10px] text-slate-400 uppercase tracking-widest font-semibold">
-            v1.0.4 PROTOTYPE
+          <span className={`text-[10px] transition-colors duration-500 ${isMedievalMode ? 'text-[#3d2b1f]' : 'text-slate-300'}`}>|</span>
+          <span className={`text-[10px] uppercase tracking-widest font-semibold transition-colors duration-500 ${isMedievalMode ? 'text-[#8b4513]' : 'text-slate-400'}`}>
+            {isMedievalMode ? 'YEAR OF OUR LORD 1424' : 'v1.0.4 PROTOTYPE'}
           </span>
         </div>
-        <div className="text-[10px] text-slate-400 flex items-center gap-2">
-           Built for Creative Teams
+        <div className={`text-[10px] flex items-center gap-2 transition-colors duration-500 ${isMedievalMode ? 'text-[#8b4513]' : 'text-slate-400'}`}>
+           {isMedievalMode ? 'Forged for Creative Guilds' : 'Built for Creative Teams'}
         </div>
       </footer>
     </div>
